@@ -2,7 +2,7 @@
 
 Personal portfolio for Abhishek Reddy Gorla, AI/ML Engineer focused on agentic systems and RAG.
 
-**Live site:** _coming soon_
+**Live site:** https://abhishek-portfolio-indol-kappa.vercel.app/
 
 ## What’s here
 
