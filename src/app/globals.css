@@ -3,25 +3,59 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --accent: #4d9fff;
+  --accent-glow: rgba(77, 159, 255, 0.18);
+  --accent-rgb: 77, 159, 255;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #0a0c10;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: #e8eaee;
+  font-family: var(--font-ibm-plex-sans), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background-image: linear-gradient(
+      rgba(255, 255, 255, 0.022) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 56px 56px;
+  overflow-x: hidden;
+}
+
+@media (pointer: fine) {
+  html,
+  body,
+  a,
+  button,
+  input {
+    cursor: none;
+  }
+}
+
+a {
+  color: #e8eaee;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+input:focus {
+  outline: none;
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .text-pretty {
+    text-wrap: pretty;
   }
 }

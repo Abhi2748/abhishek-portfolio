@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #0a0c10; cursor: none; }
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background-image: linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  a, button, input { cursor: none; }
+  a { color: #e8eaee; }
+  a:hover { color: #4d9fff; }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  input:focus { outline: none; }
+  @media (pointer: coarse) { html, body, a, button, input { cursor: auto; } }
+</style>
+</helmet>
+<div style="min-height: 100vh; color: #e8eaee; font-family: 'IBM Plex Sans', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden;">
+
+  <!-- Custom cursor -->
+  <div ref="{{ cursorDot }}" style="position: fixed; top: 0; left: 0; width: 6px; height: 6px; border-radius: 50%; background: {{ accent }}; pointer-events: none; z-index: 9999; transform: translate(-100px, -100px);"></div>
+  <div ref="{{ cursorRing }}" style="position: fixed; top: 0; left: 0; width: 30px; height: 30px; border-radius: 50%; border: 1px solid {{ accent }}; opacity: 0.45; pointer-events: none; z-index: 9998; transform: translate(-100px, -100px); transition: width 0.2s, height 0.2s;"></div>
+
+  <!-- Scroll progress -->
+  <div ref="{{ progressBar }}" style="position: fixed; top: 0; left: 0; height: 2px; width: 0%; background: {{ accent }}; z-index: 200; box-shadow: 0 0 10px {{ accentGlow }};"></div>
+
+  <!-- Top OS bar -->
+  <div style="position: fixed; top: 0; left: 0; right: 0; height: 46px; background: rgba(10,12,16,0.82); backdrop-filter: blur(12px); border-bottom: 1px solid #1c212b; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 150; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <span style="color: {{ accent }}; font-weight: 700;">ABHISHEK.OS</span>
+      <span style="color: #3a4252;">v4.0.0 — agentic build</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="color: #58606f; display: flex; align-items: center; gap: 8px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ accent }}; animation: pulse 2s infinite;"></span>status: open_to_work</span>
+      <span style="color: #58606f;">{{ clock }} EST</span>
+    </div>
+  </div>
+
+  <!-- Left nav rail -->
+  <nav style="position: fixed; left: 0; top: 46px; bottom: 0; width: 76px; border-right: 1px solid #1c212b; background: rgba(10,12,16,0.6); backdrop-filter: blur(8px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; z-index: 140;">
+    <sc-for list="{{ navItems }}" as="nav" hint-placeholder-count="5">
+      <a href="{{ nav.href }}" onClick="{{ nav.go }}" title="{{ nav.label }}" style="display: flex; flex-direction: column; align-items: center; gap: 5px; text-decoration: none; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: {{ nav.color }}; transition: color 0.25s;" style-hover="color: {{ accent }};">
+        <span style="width: 9px; height: 9px; border-radius: 50%; border: 1px solid {{ nav.dotBorder }}; background: {{ nav.dotBg }}; box-shadow: {{ nav.dotShadow }}; transition: all 0.25s;"></span>
+        <span>{{ nav.num }}</span>
+      </a>
+    </sc-for>
+  </nav>
+
+  <div style="padding-left: 76px; padding-top: 46px;">
+
+    <!-- Hero -->
+    <header id="sec-hero" data-screen-label="Hero" style="position: relative; min-height: calc(100vh - 46px); display: flex; align-items: center; overflow: hidden;">
+      <canvas ref="{{ heroCanvas }}" style="position: absolute; inset: 0; width: 100%; height: 100%;"></canvas>
+      <div style="position: relative; max-width: 1120px; margin: 0 auto; padding: 60px 40px; display: flex; align-items: center; justify-content: space-between; gap: 64px; width: 100%; box-sizing: border-box;">
+        <div style="display: flex; flex-direction: column; gap: 24px; max-width: 640px;">
+          <div style="display: flex; align-items: center; gap: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0.08em; color: {{ accent }};">
+            <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: {{ accent }}; box-shadow: 0 0 12px {{ accent }};"></span>
+            <span>AI/ML ENGINEER — AGENTIC SYSTEMS &amp; RAG</span>
+          </div>
+          <h1 data-scramble="Abhishek Reddy Gorla" style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 64px; line-height: 1.06; letter-spacing: -0.02em; min-height: 2.12em;">Abhishek Reddy Gorla</h1>
+          <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #8a93a3; text-wrap: pretty;">I build production-grade agentic AI — multi-agent systems, RAG pipelines, and the evaluation harnesses that keep them honest.</p>
+          <div style="background: rgba(10,12,16,0.85); border: 1px solid #1c212b; border-radius: 10px; padding: 16px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 2; min-height: 116px; backdrop-filter: blur(4px);">
+            <sc-for list="{{ traceLines }}" as="line" hint-placeholder-count="1">
+              <div><span style="color: #3a4252;">{{ line.t }}</span> <span style="color: {{ line.color }};">{{ line.tag }}</span> <span style="color: #b6bdc9;">{{ line.text }}</span></div>
+            </sc-for>
+            <sc-if value="{{ traceRunning }}" hint-placeholder-val="{{ true }}">
+              <span style="color: {{ accent }}; animation: blink 0.8s step-end infinite;">▋</span>
+            </sc-if>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <a href="https://github.com/Abhi2748" target="_blank" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; text-decoration: none; color: #0a0c10; background: {{ accent }}; padding: 12px 24px; border-radius: 6px; font-weight: 600; transition: transform 0.2s, box-shadow 0.2s;" style-hover="transform: translateY(-2px); box-shadow: 0 8px 24px {{ accentGlow }}; color: #0a0c10;">GitHub ↗</a>
+            <a href="https://www.linkedin.com/in/abhishek-reddy-1872b3220" target="_blank" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; text-decoration: none; color: #e8eaee; border: 1px solid #2a3140; padding: 11px 24px; border-radius: 6px; transition: border-color 0.2s, transform 0.2s;" style-hover="border-color: {{ accent }}; color: {{ accent }}; transform: translateY(-2px);">LinkedIn ↗</a>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #58606f;">Holly Springs, NC</span>
+          </div>
+        </div>
+        <!-- 3D ID badge -->
+        <div ref="{{ badgeWrap }}" style="perspective: 900px; flex-shrink: 0;">
+          <div ref="{{ badge }}" style="position: relative; width: 300px; background: #10131a; border: 1px solid #2a3140; border-radius: 20px; padding: 18px 18px 20px 18px; box-shadow: 0 30px 80px rgba(0,0,0,0.55); transition: transform 0.15s ease-out; transform-style: preserve-3d; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: #58606f;">
+              <span>ID.CARD // 2748</span>
+              <span style="color: {{ accent }};">◆ VERIFIED</span>
+            </div>
+            <img src="uploads/idiot.jpg" alt="Abhishek Reddy Gorla" style="width: 100%; height: 300px; object-fit: cover; object-position: 50% 12%; border-radius: 12px; border: 1px solid #1c212b;">
+            <div style="display: flex; flex-direction: column; gap: 3px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 600;">GORLA, ABHISHEK REDDY</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #58606f;">CLEARANCE: PRODUCTION · ROLE: AI/ML ENGINEER</div>
+            </div>
+            <div style="display: flex; gap: 4px;">
+              <div style="flex: 3; height: 5px; border-radius: 3px; background: {{ accent }};"></div>
+              <div style="flex: 1; height: 5px; border-radius: 3px; background: #2a3140;"></div>
+              <div style="flex: 2; height: 5px; border-radius: 3px; background: #2a3140;"></div>
+              <div style="flex: 1; height: 5px; border-radius: 3px; background: {{ accent }}; opacity: 0.5;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #3a4252; letter-spacing: 0.2em;">SCROLL ↓</div>
+    </header>
+
+    <!-- Ticker -->
+    <div style="border-top: 1px solid #1c212b; border-bottom: 1px solid #1c212b; overflow: hidden; background: rgba(16,19,26,0.6);">
+      <div style="display: flex; width: max-content; animation: ticker 32s linear infinite; padding: 14px 0;">
+        <div style="display: flex; gap: 40px; padding-right: 40px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #58606f; white-space: nowrap;">
+          <span>LangGraph</span><span style="color: {{ accent }};">◆</span><span>Multi-Agent Systems</span><span style="color: {{ accent }};">◆</span><span>RAG Pipelines</span><span style="color: {{ accent }};">◆</span><span>Claude API</span><span style="color: {{ accent }};">◆</span><span>Model Routing</span><span style="color: {{ accent }};">◆</span><span>LLM Evaluation</span><span style="color: {{ accent }};">◆</span><span>FastAPI</span><span style="color: {{ accent }};">◆</span><span>pgvector</span><span style="color: {{ accent }};">◆</span>
+        </div>
+        <div style="display: flex; gap: 40px; padding-right: 40px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #58606f; white-space: nowrap;">
+          <span>LangGraph</span><span style="color: {{ accent }};">◆</span><span>Multi-Agent Systems</span><span style="color: {{ accent }};">◆</span><span>RAG Pipelines</span><span style="color: {{ accent }};">◆</span><span>Claude API</span><span style="color: {{ accent }};">◆</span><span>Model Routing</span><span style="color: {{ accent }};">◆</span><span>LLM Evaluation</span><span style="color: {{ accent }};">◆</span><span>FastAPI</span><span style="color: {{ accent }};">◆</span><span>pgvector</span><span style="color: {{ accent }};">◆</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="max-width: 1120px; margin: 0 auto; padding: 0 40px;">
+
+      <!-- Impact stats -->
+      <section id="sec-stats" data-screen-label="Impact stats" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 88px 0 0 0;">
+        <div data-reveal="1" style="background: #10131a; border: 1px solid #1c212b; border-radius: 12px; padding: 28px 24px; display: flex; flex-direction: column; gap: 10px; transition: transform 0.25s, border-color 0.25s;" style-hover="transform: translateY(-4px); border-color: {{ accent }};">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 38px; font-weight: 700; color: {{ accent }};">97.0%</div>
+          <div style="font-size: 13px; line-height: 1.5; color: #8a93a3;">structural accuracy, SQL generation</div>
+        </div>
+        <div data-reveal="2" style="background: #10131a; border: 1px solid #1c212b; border-radius: 12px; padding: 28px 24px; display: flex; flex-direction: column; gap: 10px; transition: transform 0.25s, border-color 0.25s;" style-hover="transform: translateY(-4px); border-color: {{ accent }};">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 38px; font-weight: 700; color: {{ accent }};">100–570×</div>
+          <div style="font-size: 13px; line-height: 1.5; color: #8a93a3;">cost reduction per query</div>
+        </div>
+        <div data-reveal="3" style="background: #10131a; border: 1px solid #1c212b; border-radius: 12px; padding: 28px 24px; display: flex; flex-direction: column; gap: 10px; transition: transform 0.25s, border-color 0.25s;" style-hover="transform: translateY(-4px); border-color: {{ accent }};">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 38px; font-weight: 700; color: {{ accent }};">95%</div>
+          <div style="font-size: 13px; line-height: 1.5; color: #8a93a3;">RAG retrieval accuracy, up from 74%</div>
+        </div>
+        <div data-reveal="4" style="background: #10131a; border: 1px solid #1c212b; border-radius: 12px; padding: 28px 24px; display: flex; flex-direction: column; gap: 10px; transition: transform 0.25s, border-color 0.25s;" style-hover="transform: translateY(-4px); border-color: {{ accent }};">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 38px; font-weight: 700; color: {{ accent }};">&lt;1.5s</div>
+          <div style="font-size: 13px; line-height: 1.5; color: #8a93a3;">end-to-end response time</div>
+        </div>
+      </section>
+
+      <!-- Projects -->
+      <section id="sec-projects" data-screen-label="Featured projects" style="padding: 120px 0 0 0; display: flex; flex-direction: column; gap: 32px;">
+        <h2 data-reveal="1" data-scramble="FEATURED_PROJECTS" style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; letter-spacing: 0.12em; color: #8a93a3;">FEATURED_PROJECTS</h2>
+
+        <article data-reveal="2" data-glow="1" style="position: relative; background: #10131a; border: 1px solid #1c212b; border-radius: 14px; padding: 44px; display: flex; flex-direction: column; gap: 28px; transition: transform 0.25s, border-color 0.25s; overflow: hidden;" style-hover="transform: translateY(-3px); border-color: #2a3140;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; position: relative;">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <h3 style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 24px; font-weight: 600;">AlterEGO</h3>
+              <div style="font-size: 13px; color: #58606f;">Founder &amp; AI Engineer · Jan 2026 – Present</div>
+            </div>
+            <a href="https://get-alter-ego.com/" target="_blank" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: {{ accent }}; text-decoration: none;" style-hover="text-decoration: underline;">get-alter-ego.com ↗</a>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; position: relative;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #58606f;">PROBLEM</div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #b6bdc9; text-wrap: pretty;">Personal AI companions feel generic — no memory, no consistent persona, and unpredictable latency and cost at scale.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #58606f;">APPROACH</div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #b6bdc9; text-wrap: pretty;">14 LangChain/LangGraph agents with multi-model routing (Claude Sonnet 4, Haiku 4.5, GPT-4o-mini), pgvector semantic memory, and a 4-node chat pipeline. Full-stack solo build: FastAPI, React Native, Supabase.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #58606f;">RESULT</div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #b6bdc9; text-wrap: pretty;">Context-adaptive responses in under 1.5s end-to-end, with eval-gated prompt changes and full tracing across 21 LLM call sites.</p>
+            </div>
+          </div>
+          <div style="border: 1px solid #1c212b; border-radius: 10px; padding: 28px 24px; background: #0a0c10; display: flex; flex-direction: column; gap: 18px; position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #58606f;">CHAT PIPELINE — 4-NODE LANGGRAPH</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: {{ accent }};">● live</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8a93a3; border: 1px dashed #2a3140; border-radius: 6px; padding: 10px 14px;">user input</div>
+              <span style="font-family: 'IBM Plex Mono', monospace; color: #3a4252;">→</span>
+              <sc-for list="{{ pipeNodes }}" as="node" hint-placeholder-count="4">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; border-radius: 6px; padding: 10px 14px; transition: all 0.4s; border: 1px solid {{ node.border }}; color: {{ node.color }}; box-shadow: {{ node.shadow }}; background: {{ node.bg }};">{{ node.name }}</div>
+                  <span style="font-family: 'IBM Plex Mono', monospace; color: #3a4252;">→</span>
+                </div>
+              </sc-for>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8a93a3; border: 1px dashed #2a3140; border-radius: 6px; padding: 10px 14px;">reply &lt;1.5s</div>
+            </div>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #58606f;">↑ pgvector semantic memory</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #58606f;">↑ Redis semantic cache</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #58606f;">↑ asyncio.gather × 7 parallel tasks</div>
+            </div>
+          </div>
+        </article>
+
+        <article data-reveal="3" data-glow="1" style="position: relative; background: #10131a; border: 1px solid #1c212b; border-radius: 14px; padding: 44px; display: flex; flex-direction: column; gap: 28px; transition: transform 0.25s, border-color 0.25s; overflow: hidden;" style-hover="transform: translateY(-3px); border-color: #2a3140;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; position: relative;">
+            <h3 style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 24px; font-weight: 600;">LangGraph Multi-Agent JSON-to-SQL Generator</h3>
+            <a href="https://llm-sql-generator.vercel.app/" target="_blank" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: {{ accent }}; text-decoration: none;" style-hover="text-decoration: underline;">llm-sql-generator.vercel.app ↗</a>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; position: relative;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #58606f;">PROBLEM</div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #b6bdc9; text-wrap: pretty;">LLM-generated Snowflake SQL is expensive and unreliable — free-form generation drifts on structure and burns tokens per query.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #58606f;">APPROACH</div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #b6bdc9; text-wrap: pretty;">A deterministic SQL-compilation pipeline: multi-agent LangGraph flow emits structured JSON, compiled to SQL by rule — the model plans, the compiler writes.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #58606f;">RESULT</div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #b6bdc9; text-wrap: pretty;">97.0% structural accuracy vs 93.7% baseline, at 100–570× lower cost per query than Snowflake Cortex Analyst.</p>
+            </div>
+          </div>
+        </article>
+
+        <article data-reveal="4" data-glow="1" style="position: relative; background: #10131a; border: 1px solid #1c212b; border-radius: 14px; padding: 44px; display: flex; flex-direction: column; gap: 28px; transition: transform 0.25s, border-color 0.25s; overflow: hidden;" style-hover="transform: translateY(-3px); border-color: #2a3140;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; position: relative;">
+            <h3 style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 24px; font-weight: 600;">ClaimDesk</h3>
+            <a href="https://claimdesk-sage.vercel.app/" target="_blank" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: {{ accent }}; text-decoration: none;" style-hover="text-decoration: underline;">claimdesk-sage.vercel.app ↗</a>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; position: relative;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #58606f;">PROBLEM</div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #b6bdc9; text-wrap: pretty;">Insurance litigation teams dig through dense policy documents by hand; naive RAG missed a quarter of relevant passages.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #58606f;">APPROACH</div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #b6bdc9; text-wrap: pretty;">An AI case workspace with hybrid dense + BM25 retrieval, citation-verified coverage opinions, and a CI-gated eval harness on every change.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #58606f;">RESULT</div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #b6bdc9; text-wrap: pretty;">Retrieval accuracy improved from 74% to 95%, with every coverage opinion grounded in verifiable citations.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Experience -->
+      <section id="sec-exp" data-screen-label="Experience" style="padding: 120px 0 0 0; display: flex; flex-direction: column; gap: 28px;">
+        <h2 data-reveal="1" data-scramble="EXPERIENCE_LOG" style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; letter-spacing: 0.12em; color: #8a93a3;">EXPERIENCE_LOG</h2>
+        <div style="display: flex; flex-direction: column; position: relative;">
+          <div style="position: absolute; left: 5px; top: 24px; bottom: 24px; width: 1px; background: #1c212b;"></div>
+          <div data-reveal="2" style="display: grid; grid-template-columns: 28px 210px 1fr; gap: 20px; padding: 24px 0; align-items: start;">
+            <div style="width: 11px; height: 11px; border-radius: 50%; background: {{ accent }}; box-shadow: 0 0 14px {{ accentGlow }}; margin-top: 5px;"></div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: {{ accent }};">Jan 2026 – Present</div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="font-size: 16px; font-weight: 600;">Founder &amp; AI Engineer · AlterEGO</div>
+              <div style="font-size: 14px; line-height: 1.6; color: #8a93a3;">Solo-built a mobile agentic AI product from architecture to beta: 14 agents, 56 screens, 43 tables, eval-gated deploys.</div>
+            </div>
+          </div>
+          <div data-reveal="3" style="display: grid; grid-template-columns: 28px 210px 1fr; gap: 20px; padding: 24px 0; align-items: start;">
+            <div style="width: 11px; height: 11px; border-radius: 50%; background: #2a3140; margin-top: 5px;"></div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #58606f;">Jun 2025 – Aug 2025</div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="font-size: 16px; font-weight: 600;">Business Analyst Intern · ValueHealth Inc</div>
+              <div style="font-size: 14px; line-height: 1.6; color: #8a93a3;">Requirements, data preparation, and conversational-flow design for an in-app chatbot.</div>
+            </div>
+          </div>
+          <div data-reveal="4" style="display: grid; grid-template-columns: 28px 210px 1fr; gap: 20px; padding: 24px 0; align-items: start;">
+            <div style="width: 11px; height: 11px; border-radius: 50%; background: #2a3140; margin-top: 5px;"></div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #58606f;">Mar 2024 – May 2025</div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="font-size: 16px; font-weight: 600;">AI/ML Engineer · University of Colorado Boulder</div>
+              <div style="font-size: 14px; line-height: 1.6; color: #8a93a3;">End-to-end RAG over 1,200+ pages of institutional docs; FAISS index with incremental updates (8 min → &lt;10 s re-index).</div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 13px; color: #58606f; padding-left: 48px;">M.S. Data Science — University of Colorado Boulder</div>
+      </section>
+
+      <!-- Skills -->
+      <section id="sec-skills" data-screen-label="Skills" style="padding: 120px 0 0 0; display: flex; flex-direction: column; gap: 28px;">
+        <h2 data-reveal="1" data-scramble="SKILL_CLUSTERS" style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; letter-spacing: 0.12em; color: #8a93a3;">SKILL_CLUSTERS</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+          <div data-reveal="2" style="background: #10131a; border: 1px solid #1c212b; border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 16px; transition: transform 0.25s, border-color 0.25s;" style-hover="transform: translateY(-4px); border-color: {{ accent }};">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: {{ accent }};">Claude Platform</div>
+            <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 14px; line-height: 1.5; color: #b6bdc9;">
+              <li>Claude Enterprise · Projects · Skills</li>
+              <li>Cowork · Claude Code · Claude Design</li>
+              <li>MCP connectors</li>
+              <li>Prompt engineering</li>
+              <li>Agentic workflows</li>
+              <li>Claude API</li>
+            </ul>
+          </div>
+          <div data-reveal="3" style="background: #10131a; border: 1px solid #1c212b; border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 16px; transition: transform 0.25s, border-color 0.25s;" style-hover="transform: translateY(-4px); border-color: {{ accent }};">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: {{ accent }};">LLM &amp; GenAI</div>
+            <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 14px; line-height: 1.5; color: #b6bdc9;">
+              <li>Multi-Agent Systems · RAG Pipelines</li>
+              <li>LangChain · LangGraph</li>
+              <li>Anthropic SDK · OpenAI SDK</li>
+              <li>FAISS</li>
+              <li>LLM Evaluation · Guardrails</li>
+              <li>Model Routing</li>
+            </ul>
+          </div>
+          <div data-reveal="4" style="background: #10131a; border: 1px solid #1c212b; border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 16px; transition: transform 0.25s, border-color 0.25s;" style-hover="transform: translateY(-4px); border-color: {{ accent }};">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: {{ accent }};">Engineering</div>
+            <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 14px; line-height: 1.5; color: #b6bdc9;">
+              <li>Python · FastAPI</li>
+              <li>PostgreSQL</li>
+              <li>React Native · TypeScript</li>
+              <li>Docker · AWS</li>
+              <li>CI/CD</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact terminal -->
+      <footer id="sec-contact" data-screen-label="Contact" style="margin-top: 140px; border-top: 1px solid #1c212b; padding: 72px 0 90px 0; display: flex; flex-direction: column; gap: 28px; position: relative;">
+        <div style="position: absolute; bottom: -200px; left: -160px; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(circle, {{ accentGlow }} 0%, transparent 65%); pointer-events: none;"></div>
+        <h2 data-reveal="1" data-scramble="CONTACT_SHELL" style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; letter-spacing: 0.12em; color: #8a93a3;">CONTACT_SHELL</h2>
+        <div data-reveal="2" onClick="{{ focusTerm }}" style="background: #0d0f14; border: 1px solid #1c212b; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.4); position: relative;">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #1c212b; background: #10131a;">
+            <span style="width: 11px; height: 11px; border-radius: 50%; background: #2a3140;"></span>
+            <span style="width: 11px; height: 11px; border-radius: 50%; background: #2a3140;"></span>
+            <span style="width: 11px; height: 11px; border-radius: 50%; background: {{ accent }};"></span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #58606f; margin-left: 8px;">abhishek@portfolio — zsh · type `help`</span>
+          </div>
+          <div style="padding: 20px 20px 24px 20px; font-family: 'IBM Plex Mono', monospace; font-size: 13.5px; line-height: 1.9; min-height: 220px; display: flex; flex-direction: column;">
+            <sc-for list="{{ termLines }}" as="tl" hint-placeholder-count="2">
+              <div style="white-space: pre-wrap; color: {{ tl.color }};">{{ tl.text }}</div>
+            </sc-for>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="color: {{ accent }};">➜</span>
+              <span style="color: #58606f;">~</span>
+              <input ref="{{ termInput }}" onKeyDown="{{ onTermKey }}" spellcheck="false" autocomplete="off" style="flex: 1; background: transparent; border: none; color: #e8eaee; font-family: 'IBM Plex Mono', monospace; font-size: 13.5px; caret-color: {{ accent }};">
+            </div>
+          </div>
+        </div>
+        <div data-reveal="3" style="display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+          <a href="mailto:abhireddy2748@gmail.com" style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: {{ accent }}; text-decoration: none;" style-hover="text-decoration: underline;">abhireddy2748@gmail.com ↗</a>
+          <div style="display: flex; gap: 24px; align-items: center;">
+            <a href="https://github.com/Abhi2748" target="_blank" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #8a93a3; text-decoration: none;" style-hover="color: {{ accent }};">GitHub ↗</a>
+            <a href="https://www.linkedin.com/in/abhishek-reddy-1872b3220" target="_blank" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #8a93a3; text-decoration: none;" style-hover="color: {{ accent }};">LinkedIn ↗</a>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #3a4252;">© 2026 ABHISHEK.OS</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;accent&quot;: {&quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#4d9fff&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;options&quot;: [&quot;#4d9fff&quot;, &quot;#2fbf8f&quot;, &quot;#b48cff&quot;, &quot;#ffb14d&quot;], &quot;section&quot;: &quot;Theme&quot;}
+}">
+class Component extends DCLogic {
+  state = {
+    traceLines: [],
+    traceRunning: true,
+    activePipe: -1,
+    activeSection: 'sec-hero',
+    clock: '--:--:--',
+    termLines: [
+      { text: "Welcome to ABHISHEK.OS. This terminal is real — type `help`.", color: '#58606f' }
+    ]
+  };
+  ACCENT() { return this.props.accent ?? '#4d9fff'; }
+  hexToGlow(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a ?? 0.18})`;
+  }
+  renderVals() {
+    const accent = this.ACCENT();
+    const names = ['safety', 'tone', 'response', 'consistency'];
+    const sections = [
+      { id: 'sec-hero', num: '01', label: 'home' },
+      { id: 'sec-stats', num: '02', label: 'impact' },
+      { id: 'sec-projects', num: '03', label: 'work' },
+      { id: 'sec-exp', num: '04', label: 'log' },
+      { id: 'sec-contact', num: '05', label: 'shell' }
+    ];
+    return {
+      accent,
+      accentGlow: this.hexToGlow(accent),
+      clock: this.state.clock,
+      traceLines: this.state.traceLines,
+      traceRunning: this.state.traceRunning,
+      navItems: sections.map(s => {
+        const active = this.state.activeSection === s.id;
+        return {
+          num: s.num, label: s.label, href: '#' + s.id,
+          color: active ? accent : '#3a4252',
+          dotBorder: active ? accent : '#2a3140',
+          dotBg: active ? accent : 'transparent',
+          dotShadow: active ? `0 0 10px ${this.hexToGlow(accent, 0.5)}` : 'none',
+          go: e => {
+            e.preventDefault();
+            const el = document.getElementById(s.id);
+            if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 60, behavior: 'smooth' });
+          }
+        };
+      }),
+      pipeNodes: names.map((name, i) => {
+        const active = this.state.activePipe === i;
+        return {
+          name,
+          border: active ? accent : '#2a3140',
+          color: active ? '#e8eaee' : '#8a93a3',
+          bg: active ? this.hexToGlow(accent, 0.1) : 'transparent',
+          shadow: active ? `0 0 18px ${this.hexToGlow(accent, 0.35)}` : 'none'
+        };
+      }),
+      termLines: this.state.termLines,
+      termInput: el => { this._term = el; },
+      focusTerm: () => { if (this._term) this._term.focus(); },
+      onTermKey: e => this.handleTermKey(e),
+      heroCanvas: el => { this._canvas = el; },
+      cursorDot: el => { this._cdot = el; },
+      cursorRing: el => { this._cring = el; },
+      progressBar: el => { this._pbar = el; },
+      badgeWrap: el => { this._badgeWrap = el; },
+      badge: el => { this._badge = el; }
+    };
+  }
+  componentDidMount() {
+    const accent = this.ACCENT();
+    // Clock
+    const tick = () => this.setState({ clock: new Date().toLocaleTimeString('en-US', { hour12: false }) });
+    tick();
+    this._clockTimer = setInterval(tick, 1000);
+    // Boot trace
+    const lines = [
+      { t: '00:00.012', tag: '[router]', color: accent, text: 'query received → routing to claude-sonnet-4' },
+      { t: '00:00.181', tag: '[memory]', color: '#8a93a3', text: 'pgvector: 3 projects, 4 metrics retrieved' },
+      { t: '00:00.907', tag: '[eval]', color: '#8a93a3', text: 'guardrails passed · citations verified' },
+      { t: '00:01.348', tag: '[done]', color: accent, text: 'portfolio rendered in 1.348s ✓' }
+    ];
+    lines.forEach((line, i) => {
+      setTimeout(() => {
+        this.setState(s => ({ traceLines: [...s.traceLines, line], traceRunning: i < lines.length - 1 }));
+      }, 500 + i * 650);
+    });
+    // Pipeline pulse
+    let pi = 0;
+    this._pipeTimer = setInterval(() => {
+      this.setState({ activePipe: pi % 6 < 4 ? pi % 6 : -1 });
+      pi++;
+    }, 800);
+    // Particle network canvas
+    this.initCanvas(accent);
+    // Custom cursor + badge tilt + progress + section spy
+    this._mouse = { x: -100, y: -100 };
+    let ringX = -100, ringY = -100;
+    const onMove = e => {
+      this._mouse = { x: e.clientX, y: e.clientY };
+      if (this._cdot) this._cdot.style.transform = `translate(${e.clientX - 3}px, ${e.clientY - 3}px)`;
+      const t = e.target;
+      const interactive = t && (t.closest('a') || t.closest('input') || t.closest('[data-glow]'));
+      if (this._cring) {
+        const size = interactive ? 44 : 30;
+        this._cring.style.width = size + 'px';
+        this._cring.style.height = size + 'px';
+      }
+      if (this._badge && this._badgeWrap) {
+        const r = this._badgeWrap.getBoundingClientRect();
+        if (r.width && e.clientX > r.left - 200 && e.clientX < r.right + 200 && e.clientY > r.top - 200 && e.clientY < r.bottom + 200) {
+          const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+          const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+          this._badge.style.transform = `rotateY(${dx * 14}deg) rotateX(${-dy * 14}deg)`;
+        } else {
+          this._badge.style.transform = 'rotateY(0deg) rotateX(0deg)';
+        }
+      }
+    };
+    window.addEventListener('mousemove', onMove);
+    this._onMove = onMove;
+    const ringLoop = () => {
+      ringX += (this._mouse.x - ringX) * 0.16;
+      ringY += (this._mouse.y - ringY) * 0.16;
+      if (this._cring) {
+        const s = parseFloat(this._cring.style.width) || 30;
+        this._cring.style.transform = `translate(${ringX - s / 2}px, ${ringY - s / 2}px)`;
+      }
+      this._ringRaf = requestAnimationFrame(ringLoop);
+    };
+    ringLoop();
+    const onScroll = () => {
+      const h = document.documentElement;
+      const pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+      if (this._pbar) this._pbar.style.width = pct + '%';
+      let current = 'sec-hero';
+      ['sec-hero', 'sec-stats', 'sec-projects', 'sec-exp', 'sec-contact'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.45) current = id;
+      });
+      if (current !== this.state.activeSection) this.setState({ activeSection: current });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    this._onScroll = onScroll;
+    // Scroll reveal + scramble
+    const els = Array.from(document.querySelectorAll('[data-reveal]'));
+    els.forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = (el.style.transform || '') + ' translateY(24px)';
+      el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+    });
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const delay = (parseInt(e.target.dataset.reveal, 10) - 1) * 90;
+          setTimeout(() => {
+            e.target.style.opacity = '1';
+            e.target.style.transform = e.target.style.transform.replace(' translateY(24px)', '');
+          }, delay);
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    els.forEach(el => io.observe(el));
+    const sio = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { this.scramble(e.target); sio.unobserve(e.target); }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('[data-scramble]').forEach(el => sio.observe(el));
+    // Card glow
+    const glow = this.hexToGlow(accent, 0.07);
+    document.querySelectorAll('[data-glow]').forEach(card => {
+      const layer = document.createElement('div');
+      layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 0.3s;border-radius:inherit;';
+      card.prepend(layer);
+      card.addEventListener('mousemove', ev => {
+        const r = card.getBoundingClientRect();
+        layer.style.background = `radial-gradient(480px circle at ${ev.clientX - r.left}px ${ev.clientY - r.top}px, ${glow}, transparent 70%)`;
+        layer.style.opacity = '1';
+      });
+      card.addEventListener('mouseleave', () => { layer.style.opacity = '0'; });
+    });
+  }
+  scramble(el) {
+    const final = el.dataset.scramble;
+    const chars = '█▓▒░<>/{}[]#$%&*+=~';
+    let frame = 0;
+    const total = 26;
+    const timer = setInterval(() => {
+      frame++;
+      const settled = Math.floor(final.length * frame / total);
+      let out = final.slice(0, settled);
+      for (let i = settled; i < final.length; i++) {
+        out += final[i] === ' ' ? ' ' : chars[Math.floor(Math.random() * chars.length)];
+      }
+      el.textContent = out;
+      if (frame >= total) { el.textContent = final; clearInterval(timer); }
+    }, 34);
+  }
+  initCanvas(accent) {
+    const cv = this._canvas;
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const glowRGB = this.hexToGlow(accent, 1).match(/\d+/g).slice(0, 3).join(',');
+    let W, H, pts = [];
+    const resize = () => {
+      W = cv.width = cv.offsetWidth;
+      H = cv.height = cv.offsetHeight;
+      const count = Math.min(90, Math.floor(W * H / 16000));
+      pts = Array.from({ length: count }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35
+      }));
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    this._onResize = resize;
+    const loop = () => {
+      ctx.clearRect(0, 0, W, H);
+      const m = this._mouse || { x: -999, y: -999 };
+      const rect = cv.getBoundingClientRect();
+      const mx = m.x - rect.left, my = m.y - rect.top;
+      pts.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+      });
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        for (let j = i + 1; j < pts.length; j++) {
+          const b = pts[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 130) {
+            ctx.strokeStyle = `rgba(${glowRGB},${(1 - d / 130) * 0.13})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+        const dm = Math.hypot(a.x - mx, a.y - my);
+        if (dm < 180) {
+          ctx.strokeStyle = `rgba(${glowRGB},${(1 - dm / 180) * 0.35})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mx, my); ctx.stroke();
+        }
+        ctx.fillStyle = `rgba(${glowRGB},0.55)`;
+        ctx.beginPath(); ctx.arc(a.x, a.y, 1.6, 0, Math.PI * 2); ctx.fill();
+      }
+      this._raf = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+  componentWillUnmount() {
+    clearInterval(this._pipeTimer);
+    clearInterval(this._clockTimer);
+    cancelAnimationFrame(this._raf);
+    cancelAnimationFrame(this._ringRaf);
+    window.removeEventListener('mousemove', this._onMove);
+    window.removeEventListener('scroll', this._onScroll);
+    window.removeEventListener('resize', this._onResize);
+  }
+  handleTermKey(e) {
+    if (e.key !== 'Enter') return;
+    const cmd = e.target.value.trim().toLowerCase();
+    e.target.value = '';
+    if (!cmd) return;
+    const accent = this.ACCENT();
+    const out = [{ text: `➜ ~ ${cmd}`, color: '#e8eaee' }];
+    const add = (text, color) => out.push({ text, color: color || '#8a93a3' });
+    switch (cmd) {
+      case 'help':
+        add('available commands:', '#58606f');
+        add('  whoami      — who is this guy');
+        add('  projects    — featured work + links');
+        add('  skills      — the stack');
+        add('  contact     — get in touch');
+        add('  clear       — clean the screen');
+        break;
+      case 'whoami':
+        add('Abhishek Reddy Gorla — AI/ML Engineer', accent);
+        add('Agentic systems & RAG. Holly Springs, NC.');
+        add('M.S. Data Science, CU Boulder.');
+        break;
+      case 'projects':
+        add('[1] AlterEGO — 14-agent mobile AI app → get-alter-ego.com', accent);
+        add('[2] JSON-to-SQL Generator — 97.0% accuracy → llm-sql-generator.vercel.app', accent);
+        add('[3] ClaimDesk — 74%→95% RAG retrieval → claimdesk-sage.vercel.app', accent);
+        break;
+      case 'skills':
+        add('claude platform ██████████ enterprise · code · design · mcp');
+        add('llm & genai     ██████████ langgraph · rag · evals · routing');
+        add('engineering     █████████░ python · fastapi · rn · docker · aws');
+        break;
+      case 'contact':
+        add('email    → abhireddy2748@gmail.com', accent);
+        add('github   → github.com/Abhi2748');
+        add('linkedin → linkedin.com/in/abhishek-reddy-1872b3220');
+        break;
+      case 'clear':
+        this.setState({ termLines: [] });
+        return;
+      case 'sudo':
+      case 'sudo hire':
+        add('permission granted. inbox is open →', accent);
+        add('abhireddy2748@gmail.com');
+        break;
+      default:
+        add(`command not found: ${cmd}. try \`help\``, '#c96a6a');
+    }
+    this.setState(s => ({ termLines: [...s.termLines, ...out].slice(-40) }));
+  }
+}
+</script>
+</body>
+</html>
