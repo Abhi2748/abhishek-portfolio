@@ -40,7 +40,7 @@ export const TRACE_LINES = [
     t: "00:01.348",
     tag: "[done]",
     accent: true,
-    text: "portfolio rendered in 1.348s ✓",
+    text: "spatial layer online — scroll to fly ✓",
   },
 ] as const;
 

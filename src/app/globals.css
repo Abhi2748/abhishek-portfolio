@@ -23,12 +23,6 @@ body {
   color: #e8eaee;
   font-family: var(--font-ibm-plex-sans), sans-serif;
   -webkit-font-smoothing: antialiased;
-  background-image: linear-gradient(
-      rgba(255, 255, 255, 0.022) 1px,
-      transparent 1px
-    ),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-  background-size: 56px 56px;
   overflow-x: hidden;
 }
 

@@ -4,10 +4,7 @@ import { ScrambleText } from "./ScrambleText";
 
 export function Skills() {
   return (
-    <section
-      id="sec-skills"
-      className="flex flex-col gap-7 pt-[96px] lg:pt-[120px]"
-    >
+    <section id="sec-skills" className="flex flex-col gap-7 pt-[150px]">
       <Reveal>
         <ScrambleText
           as="h2"
@@ -16,10 +13,10 @@ export function Skills() {
         />
       </Reveal>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
         {SKILL_CLUSTERS.map((cluster, i) => (
           <Reveal key={cluster.title} delay={(i + 1) * 90}>
-            <div className="flex h-full flex-col gap-4 rounded-xl border border-os-border bg-os-panel p-7 transition-all duration-[250ms] hover:-translate-y-1 hover:border-os-accent">
+            <div className="flex h-full flex-col gap-4 rounded-xl border border-os-border bg-[rgba(16,19,26,0.72)] p-7 backdrop-blur-[10px] transition-all duration-[250ms] hover:-translate-y-1 hover:border-os-accent">
               <div className="font-mono text-[13px] font-semibold text-os-accent">
                 {cluster.title}
               </div>

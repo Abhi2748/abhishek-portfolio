@@ -38,7 +38,7 @@ function GlowCard({ children }: { children: ReactNode }) {
     <article
       ref={cardRef}
       data-glow="1"
-      className="relative flex flex-col gap-7 overflow-hidden rounded-[14px] border border-os-border bg-os-panel p-6 transition-all duration-[250ms] hover:-translate-y-[3px] hover:border-os-borderHover sm:p-8 lg:p-11"
+      className="relative flex flex-col gap-7 overflow-hidden rounded-[14px] border border-os-border bg-[rgba(16,19,26,0.72)] p-[clamp(24px,4vw,44px)] backdrop-blur-[10px] transition-all duration-[250ms] hover:-translate-y-[3px] hover:border-os-borderHover"
     >
       <div
         ref={layerRef}
@@ -63,7 +63,7 @@ function PipelineViz() {
   }, []);
 
   return (
-    <div className="relative flex flex-col gap-[18px] rounded-[10px] border border-os-border bg-os-bg px-5 py-7 sm:px-6">
+    <div className="relative flex flex-col gap-[18px] rounded-[10px] border border-os-border bg-[rgba(10,12,16,0.85)] px-5 py-7 sm:px-6">
       <div className="flex items-center justify-between gap-3">
         <div className="font-mono text-[11px] tracking-[0.12em] text-os-dim">
           CHAT PIPELINE — 4-NODE LANGGRAPH
@@ -145,7 +145,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
           </a>
         </div>
 
-        <div className="relative grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-3">
+        <div className="relative grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-7">
           {(
             [
               ["PROBLEM", project.problem],
@@ -174,7 +174,7 @@ export function ProjectsSection() {
   return (
     <section
       id="sec-projects"
-      className="flex flex-col gap-8 pt-[96px] lg:pt-[120px]"
+      className="flex flex-col gap-10 pt-[150px]"
     >
       <Reveal>
         <ScrambleText

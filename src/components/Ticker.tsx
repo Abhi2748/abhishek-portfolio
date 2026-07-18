@@ -15,7 +15,7 @@ function TickerRow() {
 
 export function Ticker() {
   return (
-    <div className="overflow-hidden border-y border-os-border bg-[rgba(16,19,26,0.6)]">
+    <div className="overflow-hidden border-y border-os-border bg-[rgba(13,15,20,0.6)] backdrop-blur-[6px]">
       <div className="flex w-max animate-ticker py-3.5">
         <TickerRow />
         <TickerRow />

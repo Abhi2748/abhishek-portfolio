@@ -2,7 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 import { LINKS } from "@/lib/data";
-import { ACCENT, hexToGlow } from "@/lib/utils";
+import { ACCENT } from "@/lib/utils";
 import { Reveal } from "./Reveal";
 import { ScrambleText } from "./ScrambleText";
 
@@ -26,6 +26,31 @@ export function Footer() {
     const out: TermLine[] = [{ text: `➜ ~ ${cmd}`, color: "#e8eaee" }];
     const add = (text: string, color = "#8a93a3") => out.push({ text, color });
 
+    if (cmd.startsWith("warp")) {
+      const map: Record<string, string> = {
+        home: "sec-hero",
+        impact: "sec-stats",
+        work: "sec-projects",
+        log: "sec-exp",
+        shell: "sec-contact",
+      };
+      const arg = cmd.split(/\s+/)[1];
+      if (map[arg]) {
+        add(`warping to sector ${arg}…`, ACCENT);
+        const el = document.getElementById(map[arg]);
+        if (el) {
+          window.scrollTo({
+            top: el.getBoundingClientRect().top + window.scrollY - 60,
+            behavior: "smooth",
+          });
+        }
+      } else {
+        add("usage: warp home|impact|work|log|shell", "#58606f");
+      }
+      setTermLines((prev) => [...prev, ...out].slice(-40));
+      return;
+    }
+
     switch (cmd) {
       case "help":
         add("available commands:", "#58606f");
@@ -33,6 +58,7 @@ export function Footer() {
         add("  projects    — featured work + links");
         add("  skills      — the stack");
         add("  contact     — get in touch");
+        add("  warp <sec>  — fly to a sector (home|impact|work|log|shell)");
         add("  clear       — clean the screen");
         break;
       case "whoami":
@@ -82,16 +108,8 @@ export function Footer() {
   return (
     <footer
       id="sec-contact"
-      className="relative mt-[100px] flex flex-col gap-7 border-t border-os-border pb-[110px] pt-[72px] lg:mt-[140px] lg:pb-[90px]"
+      className="relative mt-[170px] flex flex-col gap-7 border-t border-os-border pb-[130px] pt-[72px]"
     >
-      <div
-        className="pointer-events-none absolute -bottom-[200px] -left-[160px] h-[560px] w-[560px] rounded-full"
-        style={{
-          background: `radial-gradient(circle, ${hexToGlow(ACCENT)} 0%, transparent 65%)`,
-        }}
-        aria-hidden
-      />
-
       <Reveal>
         <ScrambleText
           as="h2"
@@ -103,10 +121,10 @@ export function Footer() {
       <Reveal delay={90}>
         <div
           onClick={() => inputRef.current?.focus()}
-          className="relative cursor-text overflow-hidden rounded-xl border border-os-border bg-os-terminal"
+          className="relative cursor-text overflow-hidden rounded-xl border border-os-border bg-[rgba(13,15,20,0.85)] backdrop-blur-[10px]"
           style={{ boxShadow: "0 24px 60px rgba(0,0,0,0.4)" }}
         >
-          <div className="flex items-center gap-2 border-b border-os-border bg-os-panel px-4 py-3">
+          <div className="flex items-center gap-2 border-b border-os-border bg-[rgba(16,19,26,0.9)] px-4 py-3">
             <span className="h-[11px] w-[11px] rounded-full bg-os-borderHover" />
             <span className="h-[11px] w-[11px] rounded-full bg-os-borderHover" />
             <span className="h-[11px] w-[11px] rounded-full bg-os-accent" />

@@ -5,10 +5,7 @@ import { ScrambleText } from "./ScrambleText";
 
 export function ExperienceTimeline() {
   return (
-    <section
-      id="sec-exp"
-      className="flex flex-col gap-7 pt-[96px] lg:pt-[120px]"
-    >
+    <section id="sec-exp" className="flex flex-col gap-7 pt-[150px]">
       <Reveal>
         <ScrambleText
           as="h2"
@@ -17,14 +14,14 @@ export function ExperienceTimeline() {
         />
       </Reveal>
 
-      <div className="relative flex flex-col">
-        <div className="absolute bottom-6 left-[5px] top-6 hidden w-px bg-os-border md:block" />
+      <div className="relative flex flex-col rounded-[14px] border border-os-border bg-[rgba(16,19,26,0.55)] px-[clamp(18px,3vw,32px)] py-3 backdrop-blur-md">
+        <div className="absolute bottom-9 top-9 w-px bg-os-border left-[calc(clamp(18px,3vw,32px)+5px)]" />
 
         {EXPERIENCE.map((item, i) => (
           <Reveal key={item.date} delay={(i + 1) * 90}>
-            <div className="grid grid-cols-1 items-start gap-2 py-5 md:grid-cols-[28px_210px_1fr] md:gap-5 md:py-6">
+            <div className="grid grid-cols-[26px_1fr] items-start gap-4 py-6">
               <div
-                className="mt-[5px] hidden h-[11px] w-[11px] rounded-full md:block"
+                className="mt-[5px] h-[11px] w-[11px] rounded-full"
                 style={{
                   background: item.active ? ACCENT : "#2a3140",
                   boxShadow: item.active
@@ -32,13 +29,13 @@ export function ExperienceTimeline() {
                     : "none",
                 }}
               />
-              <div
-                className="font-mono text-[13px]"
-                style={{ color: item.active ? ACCENT : "#58606f" }}
-              >
-                {item.date}
-              </div>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-[5px]">
+                <div
+                  className="font-mono text-[12.5px]"
+                  style={{ color: item.active ? ACCENT : "#58606f" }}
+                >
+                  {item.date}
+                </div>
                 <div className="text-base font-semibold">{item.title}</div>
                 <div className="text-sm leading-[1.6] text-os-muted">
                   {item.description}
@@ -49,7 +46,7 @@ export function ExperienceTimeline() {
         ))}
       </div>
 
-      <div className="pl-0 text-[13px] text-os-dim md:pl-12">
+      <div className="pl-2 text-[13px] text-os-dim">
         M.S. Data Science — University of Colorado Boulder
       </div>
     </section>
