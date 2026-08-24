@@ -112,10 +112,10 @@ export const PROJECTS: Project[] = [
 export const EXPERIENCE = [
   {
     active: true,
-    date: "Jan 2026 – Present",
-    title: "Founder & AI Engineer · AlterEGO",
+    date: "Sept 2025 – Present",
+    title: "AI Engineer · ShrinQ",
     description:
-      "Solo-built a mobile agentic AI product from architecture to beta: 14 agents, 56 screens, 43 tables, eval-gated deploys.",
+      "Production LLM applications with LangChain, LangGraph, and FastAPI — pgvector retrieval, continuous evaluation, and observability across Dockerized AWS deploys.",
   },
   {
     active: false,
